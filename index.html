@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="Creador de pistas por acordes">
+<title>Creador de pistas por acordes</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:contain}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(16px,env(safe-area-inset-left)) 14px max(16px,env(safe-area-inset-right));background:#111827;position:sticky;top:0;z-index:10;border-bottom:1px solid #263047}
+h1{font-size:clamp(1.1rem,2.5vw,1.5rem);margin:0}h2{font-size:1.05rem;margin:0 0 12px}
+.sub,.hint{color:#aeb8cf;font-size:.9rem}.panel{margin:14px auto;padding:16px;max-width:1200px;background:#121a2b;border:1px solid #263047;border-radius:14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}.compact{gap:8px}
+label{display:flex;flex-direction:column;gap:7px;color:#b9c4db;font-size:.9rem}
+input,select,button{font:inherit}input[type=number],select{background:#0b1220;color:#fff;border:1px solid #39455f;border-radius:10px;padding:12px;min-height:46px}
+button{border:0;border-radius:11px;padding:12px 15px;min-height:46px;background:#25314a;color:#fff;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.985)}
+.primary{background:#2563eb}.danger{background:#b91c1c}.secondary{background:#374151}.hidden{display:none}.buttons{margin-top:12px}
+.controls .row>label{min-width:120px;flex:1}.controls .row>label input,.controls .row>label select{width:100%}
+.track-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.track-card{min-width:0;background:#0d1526;border:1px solid #2a3650;border-radius:12px;padding:13px}
+.track-title{display:flex;align-items:center;gap:9px;margin-bottom:10px}.plus{margin-left:auto;width:46px;height:46px;padding:0;font-size:1.5rem}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:0 0 auto}.drum{background:#f59e0b}.bass{background:#22c55e}.guitar{background:#60a5fa}
+.file-list{min-height:42px;max-height:120px;overflow:auto;background:#090f1c;border-radius:8px;padding:9px;margin-bottom:12px;font-size:.85rem;color:#cbd5e1;overflow-wrap:anywhere}
+.track-card>label{margin-top:10px}.track-card input[type=range]{width:100%;min-height:32px;accent-color:#60a5fa}
+.section-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.bar{min-width:0;min-height:76px;border-radius:10px;border:2px solid #334155;background:#1e293b;color:#fff;font-weight:700;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:8px;touch-action:manipulation}
+.bar small{font-size:.75rem;font-weight:400;color:#aeb8cf}.bar span{font-size:1.05rem;overflow-wrap:anywhere}
+.bar.active{outline:3px solid #60a5fa;outline-offset:1px}.bar.multi-selected{border-color:#fbbf24;background:#59451c;box-shadow:0 0 0 3px #fbbf2480}.selection-banner{display:none;margin:8px 0;padding:12px;border:1px solid #fbbf24;border-radius:10px;background:#3b2d12;color:#fff2c2}.selection-banner.on{display:block}.bar.playing{background:#39ff14!important;color:#101010!important;border-color:#b6ff00!important;box-shadow:0 0 18px #39ff14}.bar.playing small{color:#101010}
+.chord-pickers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.chord-box{background:#0d1526;border:1px solid #2a3650;border-radius:12px;padding:12px}.chord-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.chord-btn{font-weight:700;padding:10px 5px;background:#dce6f5;color:#1f2937}.chord-btn.minor{background:#eef3fa}.duration-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.duration-row button.selected{outline:3px solid #60a5fa}.mix-options{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:12px}.mix-options label{flex-direction:row;align-items:center;color:#fff;min-height:42px}.mix-options input{width:22px;height:22px;accent-color:#2563eb}
+.status{margin-top:12px;color:#aeb8cf;min-height:24px;overflow-wrap:anywhere}footer{text-align:center;color:#7f8ba3;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font-size:.8rem}
+@media(max-width:900px){.track-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){header{align-items:flex-start}.track-grid{grid-template-columns:1fr}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.panel{margin:9px;padding:12px;border-radius:12px}.row.buttons>button{flex:1 1 100%}.section-head .compact{width:100%}.section-head .compact button{flex:1 1 40%}.bar{min-height:72px}h1{font-size:1.08rem}}
+@media(orientation:landscape) and (max-height:600px){header{position:relative}.track-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(8,minmax(0,1fr))}.panel{margin:8px auto}}
+
+/* Native file controls remain visible and directly tappable on Safari/iPadOS and Android. */
+.folder-pick{display:block;margin-top:8px;padding:8px;border:1px dashed #64748b;border-radius:10px}.folder-pick input[type="file"]{margin-top:6px}.track-card input[type="file"]{display:block;width:100%;max-width:100%;min-height:48px;padding:8px;background:#0b1220;color:#e5e7eb;border:1px solid #39455f;border-radius:10px;font-size:.82rem;overflow:hidden}
+.track-card .track-title .plus{font-size:.95rem;width:auto;min-width:82px;padding:10px 12px}
+.song-file-input{max-width:180px;color:#e5e7eb}
+.file-list{overflow-wrap:anywhere;word-break:break-word}
+
+/* Mejoras táctiles y compatibilidad con áreas seguras de iPad */
+button,input,select{min-height:44px} body{padding-bottom:env(safe-area-inset-bottom)} .track-card{min-width:0} .file-list{overflow-wrap:anywhere} @media(min-width:900px){.track-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎵 Creador de pistas por acordes</h1>
+    <div class="sub">Batería · Bajo · Guitarra · Mezclas · Cuenta de entrada</div>
+  </div>
+</header>
+
+<main>
+<section class="panel controls">
+  <div class="row">
+    <label>Tempo (BPM)<input id="bpm" type="number" min="30" max="300" value="100"></label>
+    <label>Compás
+      <select id="meter">
+        <option value="2/4">2/4</option><option value="3/4">3/4</option>
+        <option value="4/4" selected>4/4</option><option value="6/8">6/8</option>
+      </select>
+    </label>
+    <label>Estilo
+      <select id="style"><option>Cumbia</option><option>Balada</option><option>Vals</option><option>Otro</option></select>
+    </label>
+    <label>Cuenta de entrada
+      <select id="countSound"><option value="click">Tac</option><option value="voice">1 2 3 4</option></select>
+    </label>
+  </div>
+  <div class="row buttons">
+    <button id="spaceHint">Espacio: ▶ / ■</button>
+    <button id="playFrom" class="primary">▶ Reproducir desde compás activo</button>
+    <button id="stop" class="danger">■ Detener</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>1. Pistas de audio</h2>
+  <p class="hint">Pulsa Cargar y selecciona uno o varios archivos de audio, incluidos los originales .audioloop de Studio One. En iPad/Android selecciona los archivos dentro de la carpeta; no selecciones la carpeta completa. La compatibilidad de FLAC depende del navegador; si un .audioloop falla, el mensaje indicará el motivo. Puedes elegir varios archivos o intentar seleccionar una carpeta completa con el botón de carpeta. La selección de carpetas depende del navegador; si no aparece esa opción en iPad, usa Seleccionar archivos. No hace falta Python si abres este HTML localmente, aunque la lectura de .audioloop/FLAC depende del navegador.</p>
+  <div class="track-grid">
+    <div class="track-card">
+      <div class="track-title"><span class="dot drum"></span><b>Batería</b></div>
+      <input id="drumFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple>
+      <label class="folder-pick">Seleccionar carpeta de batería<input id="drumFolder" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple webkitdirectory directory></label>
+      <div id="drumList" class="file-list">Ningún loop cargado</div>
+      <label>Duración del loop (compases)<input id="drumBars" type="number" min="1" value="1"></label>
+      <label>Volumen<input id="drumVol" type="range" min="0" max="1" step=".01" value=".9"></label>
+    </div>
+    <div class="track-card">
+      <div class="track-title"><span class="dot bass"></span><b>Bajo</b></div>
+      <input id="bassFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple>
+      <label class="folder-pick">Seleccionar carpeta de bajo<input id="bassFolder" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple webkitdirectory directory></label>
+      <div id="bassList" class="file-list">Ningún loop cargado</div>
+      <label>Volumen<input id="bassVol" type="range" min="0" max="1" step=".01" value=".9"></label>
+    </div>
+    <div class="track-card">
+      <div class="track-title"><span class="dot guitar"></span><b>Guitarra</b></div>
+      <input id="guitarFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple>
+      <label class="folder-pick">Seleccionar carpeta de guitarra<input id="guitarFolder" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple webkitdirectory directory></label>
+      <div id="guitarList" class="file-list">Ningún loop cargado</div>
+      <label>Volumen<input id="guitarVol" type="range" min="0" max="1" step=".01" value=".9"></label>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>2. Grilla de acordes</h2>
+    <div class="row compact">
+      <button id="addBar">＋ Compás</button><button id="editChord">✎ Editar acorde</button><button id="clearBars">Limpiar</button>
+      <button id="saveSong">Guardar canción</button><button id="loadSong">Cargar canción</button>
+      <input id="songFile" type="file" accept=".json" class="song-file-input">
+    </div>
+  </div>
+  <p class="hint">Pulsa una nota mayor o menor para agregarla a la grilla. Si seleccionas antes una casilla, la nota elegida reemplazará ese acorde.</p>
+  <div class="duration-row"><b>Duración del próximo acorde:</b><button class="duration-btn selected" data-duration="1">Compás completo</button><button class="duration-btn" data-duration="0.5">Medio compás</button><button class="duration-btn" data-duration="0.25">Cuarto de compás</button><button id="applyDuration">Aplicar duración a casilla seleccionada</button></div>
+  <div class="chord-pickers"><div class="chord-box"><h2>ACORDES MAYORES</h2><div id="majorChords" class="chord-buttons"></div></div><div class="chord-box"><h2>ACORDES MENORES</h2><div id="minorChords" class="chord-buttons"></div></div></div>
+  <div class="row compact" id="gridEditControls" style="margin:10px 0;align-items:center">
+    <button id="removeCell" class="danger">Quitar casilla activa</button>
+    <button id="moveLeft">← Mover a la izquierda</button>
+    <button id="moveRight">Mover a la derecha →</button>
+    <button id="toggleSelect" class="secondary">☑ Seleccionar casillas para copiar</button>
+    <button id="copySelected">Copiar seleccionadas a continuación</button>
+    <button id="clearAll" class="danger">Borrar toda la grilla</button>
+  </div>
+  <div id="selectionBanner" class="selection-banner">Modo selección activado: toca cada casilla que quieras copiar. Cuando termines, pulsa “Copiar seleccionadas a continuación”.</div>
+  <div id="grid" class="grid"></div>
+</section>
+
+<section class="panel">
+  <h2>3. Mezcla</h2>
+  <div class="mix-options">
+    <label><input id="mixDrum" type="checkbox" checked> Batería</label>
+    <label><input id="mixBass" type="checkbox" checked> Bajo</label>
+    <label><input id="mixGuitar" type="checkbox" checked> Guitarra</label>
+  </div>
+  <div class="row buttons">
+    <button id="previewMix" class="primary">▶ Reproducir mezcla seleccionada</button>
+    <button id="exportWav">⬇ Exportar mezcla WAV</button>
+  </div>
+  <div id="status" class="status">Listo. Carga tus loops y agrega acordes.</div>
+</section>
+</main>
+
+<footer>Diseñada para pantallas táctiles. Para instalarla, abre esta app desde un sitio HTTPS y usa “Añadir a pantalla de inicio”.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let audioCtx=null, playing=false, startTimer=null, activeTimer=null, activeIndex=null, stopTimer=null;
+let bars=[];
+let nextDuration=1;
+let multiSelectMode=false;
+let selectedBars=new Set();
+const tracks={drum:{files:[],buffers:[]},bass:{files:[],buffers:[]},guitar:{files:[],buffers:[]}};
+const dbName="pistas_acordes_local", dbVersion=1;
+let db=null;
+
+function status(t){$("status").textContent=t}
+function barSeconds(){const bpm=Math.max(30,Number($("bpm").value)||100);const [n,d]=$("meter").value.split("/").map(Number);return 60/bpm*n*(4/d)}
+function beats(){const [n]= $("meter").value.split("/").map(Number); return n}
+function renderGrid(){const g=$("grid");g.innerHTML="";bars.forEach((b,i)=>{const el=document.createElement("button");el.className="bar"+(i===activeIndex?" active":"")+(selectedBars.has(i)?" multi-selected":"");el.dataset.i=i;el.innerHTML=`<small>Casilla ${i+1}</small><span>${b.chord||"—"}</span><small>${b.duration===0.25?"¼ compás":b.duration===0.5?"½ compás":"1 compás"}</small>${selectedBars.has(i)?"<small>✓ PARA COPIAR</small>":""}`;el.onclick=()=>{if(multiSelectMode){if(selectedBars.has(i))selectedBars.delete(i);else selectedBars.add(i);activeIndex=i;renderGrid();status(`${selectedBars.size} casilla(s) seleccionada(s) para copiar.`)}else{activeIndex=i;renderGrid()}};g.appendChild(el)});$("selectionBanner").classList.toggle("on",multiSelectMode);$("toggleSelect").textContent=multiSelectMode?"✓ Terminar selección":"☑ Seleccionar casillas para copiar";$("toggleSelect").classList.toggle("primary",multiSelectMode)}
+const noteNames=["DO","DO#","RE","RE#","MI","FA","FA#","SOL","SOL#","LA","SIb","SI"];
+function addQuality(note,quality){const chord=note+(quality==="Menor"?"m":"");if(activeIndex!==null&&activeIndex>=0&&activeIndex<bars.length&&bars[activeIndex]._edit){bars[activeIndex].chord=chord;delete bars[activeIndex]._edit;status("Modificado: "+chord)}else{bars.push({chord,duration:nextDuration,index:bars.length});activeIndex=bars.length-1;status("Agregado: "+chord+" · duración "+(nextDuration===1?"1 compás":nextDuration===0.5?"medio compás":"cuarto de compás"))}renderGrid()}
+function makeChordButtons(){for(const n of noteNames){for(const [id,q,label,cl] of [["majorChords","Mayor",n,""],["minorChords","Menor",n+"m","minor"]]){const b=document.createElement("button");b.className="chord-btn "+cl;b.textContent=label;b.onclick=()=>addQuality(n,q);$(id).appendChild(b)}}}
+makeChordButtons();
+document.querySelectorAll(".duration-btn").forEach(b=>b.onclick=()=>{nextDuration=Number(b.dataset.duration);document.querySelectorAll(".duration-btn").forEach(x=>x.classList.toggle("selected",x===b));status("Duración para próximos acordes: "+(nextDuration===1?"compás completo":nextDuration===0.5?"medio compás":"cuarto de compás"))});
+$("applyDuration").onclick=()=>{if(activeIndex===null||!bars[activeIndex]){status("Selecciona primero una casilla de la grilla.");return}bars[activeIndex].duration=nextDuration;renderGrid();status("Duración aplicada a la casilla "+(activeIndex+1))};
+renderGrid();
+
+for(const kind of ["drum","bass","guitar"]) $(kind+"Files").addEventListener("change",async e=>{const chosen=[...e.target.files];if(!chosen.length){status("No se seleccionaron archivos.");return}await addFiles(kind,chosen);e.target.value="";});
+for(const kind of ["drum","bass","guitar"]) $(kind+"Folder").addEventListener("change",async e=>{const chosen=[...e.target.files].filter(f=>/\.(audioloop|mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name));if(!chosen.length){status("No se encontraron archivos de audio en la selección. Si el navegador no permite elegir carpetas, usa Seleccionar archivos.");return}await addFiles(kind,chosen);e.target.value="";});
+// Lee el contenedor ZIP de Studio One (.audioloop) y extrae Audio.flac y el tempo.
+async function readAudioLoop(arrayBuffer){
+  const dv=new DataView(arrayBuffer), bytes=new Uint8Array(arrayBuffer);
+  const dec=new TextDecoder(); let eocd=-1;
+  for(let i=bytes.length-22;i>=Math.max(0,bytes.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){eocd=i;break}}
+  if(eocd<0) throw new Error("el archivo no tiene una estructura ZIP reconocible");
+  const count=dv.getUint16(eocd+10,true), cdOffset=dv.getUint32(eocd+16,true); let pos=cdOffset, audio=null, tempo=null;
+  for(let n=0;n<count;n++){
+    if(dv.getUint32(pos,true)!==0x02014b50) throw new Error("índice ZIP inválido");
+    const method=dv.getUint16(pos+10,true), csize=dv.getUint32(pos+20,true), usize=dv.getUint32(pos+24,true), nl=dv.getUint16(pos+28,true), el=dv.getUint16(pos+30,true), cl=dv.getUint16(pos+32,true), lo=dv.getUint32(pos+42,true);
+    const name=dec.decode(bytes.slice(pos+46,pos+46+nl));
+    if(name.toLowerCase().endsWith("audio.flac")){
+      const lnl=dv.getUint16(lo+26,true), lel=dv.getUint16(lo+28,true), start=lo+30+lnl+lel, compressed=bytes.slice(start,start+csize);
+      if(method===0) audio=compressed.slice().buffer;
+      else if(method===8){if(typeof DecompressionStream==="undefined") throw new Error("este navegador no permite descomprimir el contenedor; prueba Chrome actualizado o Safari actualizado");let stream;try{stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"));}catch(e){throw new Error("el navegador no admite ZIP/deflate para .audioloop")};audio=await new Response(stream).arrayBuffer();}
+      else throw new Error("método de compresión ZIP no compatible: "+method);
+      if(audio.byteLength!==usize) throw new Error("el audio extraído está incompleto");
+    }
+    if(name.toLowerCase().endsWith("metainfo.xml")){
+      const lnl=dv.getUint16(lo+26,true), lel=dv.getUint16(lo+28,true), start=lo+30+lnl+lel, compressed=bytes.slice(start,start+csize);let raw;
+      if(method===0)raw=compressed;else if(method===8){try{raw=new Uint8Array(await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer())}catch(e){raw=null}}
+      if(raw){const xml=dec.decode(raw);const m=xml.match(/id=["']Media:Tempo["']\s+value=["']([0-9.]+)/i);if(m)tempo=Number(m[1]);}
+    }
+    pos+=46+nl+el+cl;
+  }
+  return {audio,tempo};
+}
+
+async function addFiles(kind,files){
+  status(`Leyendo ${files.length} archivo(s) de ${kind}…`);
+  let loaded=0; const failures=[];
+  for(const f of files){
+    try{
+      if(!f || !f.size) throw new Error("archivo vacío");
+      let ab=await f.arrayBuffer();
+      let tempoFromLoop=null;
+      if (/\.audioloop$/i.test(f.name)) {
+        const entries=await readAudioLoop(ab);
+        if (!entries.audio) throw new Error("el .audioloop no contiene Audio.flac");
+        ab=entries.audio;
+        tempoFromLoop=entries.tempo;
+        if (tempoFromLoop && Number.isFinite(tempoFromLoop)) {
+          // Conserva el tempo del loop como referencia; el usuario puede cambiarlo después.
+          if (loaded===0 && tracks[kind].buffers.length===0) $("bpm").value=Math.round(tempoFromLoop);
+        }
+      }
+      const Ctx=window.AudioContext||window.webkitAudioContext;
+      if(!Ctx) throw new Error("este navegador no ofrece Web Audio");
+      const ctx=new Ctx();
+      let buf;
+      try { buf=await ctx.decodeAudioData(ab.slice(0)); }
+      finally { await ctx.close().catch(()=>{}); }
+      if(!buf || !buf.length || !buf.duration) throw new Error("el audio se decodificó vacío");
+      tracks[kind].files.push(f.name); tracks[kind].buffers.push(buf); loaded++;
+      if(db) { try { await dbPut({id:kind+"_"+Date.now()+"_"+Math.random().toString(16).slice(2),kind,name:f.name,blob:new Blob([ab],{type:"audio/flac"})}); } catch(err) { console.warn("No se pudo guardar el archivo localmente",err); } }
+    }catch(err){console.error("Error al cargar audio",f?.name,err);failures.push(`${f?.name||"archivo"}: ${err?.message||"formato no compatible"}`)}
+  }
+  renderFiles(kind);
+  if(loaded && !failures.length) status(`Listo: ${loaded} archivo(s) de ${kind} cargado(s). Pulsa Reproducir mezcla.`);
+  else if(loaded) status(`Se cargaron ${loaded}; no se pudieron leer ${failures.length}: ${failures.join(" | ")}`);
+  else status(`No se pudo cargar ningún audio. Prueba un MP3 normal descargado en Archivos/Descargas. Detalle: ${failures.join(" | ")}`);
+}
+function renderFiles(k){$(k+"List").innerHTML=tracks[k].files.length?tracks[k].files.map((x,i)=>`${i+1}. ${x}`).join("<br>"):"Ningún loop cargado"}
+
+$("addBar").onclick=()=>{bars.push({chord:"",duration:1,index:bars.length});activeIndex=bars.length-1;renderGrid();status("Compás vacío agregado. Elige una nota mayor o menor.")};
+function editActiveChord(){const i=activeIndex;if(i===null||i<0||i>=bars.length){status("Primero toca la casilla que quieres editar.");return}bars[i]._edit=true;status("Ahora pulsa el acorde mayor o menor que quieres colocar en la casilla "+(i+1)+".")}
+$("editChord").onclick=editActiveChord;
+$("clearBars").onclick=()=>{bars=[];activeIndex=null;selectedBars.clear();multiSelectMode=false;renderGrid()};
+$("removeCell").onclick=()=>{if(activeIndex===null||!bars[activeIndex]){status("Toca primero la casilla que quieres quitar.");return}bars.splice(activeIndex,1);selectedBars.clear();activeIndex=bars.length?Math.min(activeIndex,bars.length-1):null;renderGrid();status("Casilla quitada.")};
+function moveActive(delta){if(activeIndex===null||!bars[activeIndex]){status("Selecciona primero una casilla para mover.");return}const target=activeIndex+delta;if(target<0||target>=bars.length){status("La casilla ya está en el extremo de la grilla.");return}[bars[activeIndex],bars[target]]=[bars[target],bars[activeIndex]];activeIndex=target;renderGrid();status("Casilla movida.")}
+$("moveLeft").onclick=()=>moveActive(-1);$("moveRight").onclick=()=>moveActive(1);
+$("toggleSelect").onclick=()=>{multiSelectMode=!multiSelectMode;if(!multiSelectMode&&selectedBars.size===0)status("Modo selección desactivado.");else status(multiSelectMode?"Modo selección: toca las casillas que quieras copiar.":`${selectedBars.size} casilla(s) marcada(s). Pulsa Copiar seleccionadas a continuación.`);renderGrid()};
+$("copySelected").onclick=()=>{const indices=[...selectedBars].filter(i=>i>=0&&i<bars.length).sort((a,b)=>a-b);if(!indices.length){status("Primero pulsa Seleccionar casillas para copiar y toca una o varias casillas.");return}const copies=indices.map(i=>{const b={...bars[i]};delete b._edit;return b});const insertAt=activeIndex===null?bars.length:activeIndex+1;bars.splice(insertAt,0,...copies);activeIndex=insertAt+copies.length-1;selectedBars.clear();multiSelectMode=false;renderGrid();status(`Copiadas ${copies.length} casilla(s) a continuación de la selección.`)};
+$("clearAll").onclick=()=>{if(!bars.length){status("La grilla ya está vacía.");return}bars=[];activeIndex=null;selectedBars.clear();multiSelectMode=false;renderGrid();status("Se borraron todas las casillas de la grilla.")};
+$("saveSong").onclick=()=>{const data={bpm:$("bpm").value,meter:$("meter").value,style:$("style").value,bars};download(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),"cancion_pistas.json")};
+$("loadSong").onclick=()=>$("songFile").click();
+$("songFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;const d=JSON.parse(await f.text());$("bpm").value=d.bpm||100;$("meter").value=d.meter||"4/4";$("style").value=d.style||"Cumbia";bars=(d.bars||[]).map((b,i)=>({...b,duration:b.duration||1,index:i}));activeIndex=null;selectedBars.clear();multiSelectMode=false;renderGrid();status("Canción cargada.")};
+
+$("grid").addEventListener("contextmenu",e=>e.preventDefault());
+$("grid").addEventListener("dblclick",e=>{const el=e.target.closest(".bar");if(!el)return;activeIndex=+el.dataset.i;editActiveChord()});
+
+function ensureCtx(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")return audioCtx.resume();return Promise.resolve()}
+function clickSound(t,accent){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=accent?1100:750;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.065);o.connect(g).connect(audioCtx.destination);o.start(t);o.stop(t+.08)}
+function scheduleBuffer(buf,when,offset,dur,vol){const s=audioCtx.createBufferSource(),g=audioCtx.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g).connect(audioCtx.destination);s.start(when,offset,Math.min(dur,buf.duration-offset));return s}
+// Busca el loop por acorde e instrumento, siguiendo la lógica del programa Python.
+function normName(s){return String(s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z0-9#]/g,"")}
+const chordAliases={"DO":["DO"],"DO#":["DO#","REB","DOSOSTENIDO"],"RE":["RE"],"RE#":["RE#","MIB"],"MI":["MI"],"FA":["FA"],"FA#":["FA#","SOLB"],"SOL":["SOL"],"SOL#":["SOL#","LAB"],"LA":["LA"],"SIB":["SIB","LA#"],"SI":["SI","DOB"]};
+function findChordLoop(kind,chord){
+  const isMinor=/m$/i.test(chord||""); const root=(chord||"").replace(/m$/i,"").toUpperCase();
+  const aliases=new Set((chordAliases[root]||[root]).map(normName));
+  const minorAliases=new Set([...aliases].map(x=>x+"M"));
+  const candidates=[];
+  tracks[kind].files.forEach((filename,i)=>{
+    const base=filename.replace(/\.[^.]+$/,"");
+    const words=base.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ#]+/g)||[];
+    const w=words.map(normName); if(!w.length)return;
+    if(kind==="bass"&&!w.includes("BAJO"))return;
+    if(kind==="guitar"&&!w.some(x=>["GUITARRA","GUITAR"].includes(x)))return;
+    const first=w[0]; const fileMinor=minorAliases.has(first)||(aliases.has(first)&&["MENOR","MINOR"].includes(w[1]));
+    const rootMatch=aliases.has(first)||minorAliases.has(first);
+    if(!rootMatch||fileMinor!==isMinor)return;
+    candidates.push({i,duplicate:/\(\d+\)$/.test(base)});
+  });
+  candidates.sort((a,b)=>Number(a.duplicate)-Number(b.duplicate));
+  return candidates.length?tracks[kind].buffers[candidates[0].i]:null;
+}
+function loopFor(kind,index){const a=tracks[kind].buffers;if(!a.length)return null;if(kind==="drum")return a[Math.floor(index/(Math.max(1,Number($("drumBars").value)||1)))%a.length];const chord=bars[index]?.chord;if(!chord)return null;return findChordLoop(kind,chord)}
+function scheduleMix(from){const sec=barSeconds(), intro=sec; const totalBars=bars.length; const selected={drum:$("mixDrum").checked,bass:$("mixBass").checked,guitar:$("mixGuitar").checked};let t=audioCtx.currentTime+.08;
+  for(let b=Math.max(0,from);b<totalBars;b++){const bt=t+intro+(b-Math.max(0,from))*sec; const gridEl=document.querySelector(`.bar[data-i="${b}"]`);
+    setTimeout(()=>{if(playing&&gridEl){
+      document.querySelectorAll(".bar").forEach(x=>{x.classList.remove("playing");x.classList.remove("active")});
+      gridEl.classList.add("playing","active");
+      activeIndex=b;
+      // Mantiene la casilla que suena a la vista y desplaza la página automáticamente.
+      gridEl.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});
+    }},Math.max(0,(bt-audioCtx.currentTime)*1000));
+    for(const k of ["drum","bass","guitar"])if(selected[k]){const buf=loopFor(k,b);if(buf){const loopBars=k==="drum"?Math.max(1,Number($("drumBars").value)||1):1;scheduleBuffer(buf,bt,0,Math.min(sec*loopBars,buf.duration),Number($(k+"Vol").value));}}
+  }
+  const introStart=t; for(let i=0;i<beats();i++)clickSound(introStart+i*(sec/beats()),i===0);
+  const end=t+intro+Math.max(0,totalBars-Math.max(0,from))*sec; stopTimer=setTimeout(stopPlayback,Math.max(0,(end-audioCtx.currentTime)*1000)+100);
+}
+async function startPlayback(from=0){if(playing)stopPlayback();if(!bars.length){status("Agrega acordes pulsando los botones de notas mayores o menores.");return}if(!($("mixDrum").checked||$("mixBass").checked||$("mixGuitar").checked)){status("Selecciona al menos una pista.");return}const chosen=[$("mixDrum").checked?"drum":null,$("mixBass").checked?"bass":null,$("mixGuitar").checked?"guitar":null].filter(Boolean);if(!chosen.some(k=>tracks[k].buffers.length)){status("No hay audio cargado en las pistas seleccionadas. Pulsa Cargar y selecciona archivos MP3.");return}const missing=[];for(let i=Math.max(0,from);i<bars.length;i++){for(const k of ["bass","guitar"]){if($(k==="bass"?"mixBass":"mixGuitar").checked&&!findChordLoop(k,bars[i].chord))missing.push(`${bars[i].chord||"(vacío)"} ${k==="bass"?"bajo":"guitarra"}`)}}await ensureCtx();playing=true;activeIndex=from;renderGrid();scheduleMix(from);status(missing.length?"▶ Reproduciendo. No se encontraron loops exactos para: "+[...new Set(missing)].slice(0,6).join(", ")+". Carga los .audioloop con el acorde e instrumento en el nombre.":"▶ Reproduciendo: cuenta de entrada de un compás…")}
+function stopPlayback(){playing=false;clearTimeout(stopTimer);document.querySelectorAll(".bar").forEach(x=>x.classList.remove("playing"));activeIndex=null;renderGrid();if(audioCtx)audioCtx.close().catch(()=>{});audioCtx=null;status("■ Reproducción detenida.")}
+$("previewMix").onclick=()=>startPlayback(activeIndex??0);$("playFrom").onclick=()=>startPlayback(activeIndex??0);$("stop").onclick=stopPlayback;
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&!["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)){e.preventDefault();playing?stopPlayback():startPlayback(0)}});
+
+function download(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$("exportWav").onclick=async()=>{status("La exportación WAV se prepara en el navegador…");try{const blob=await renderWav();download(blob,"mezcla_pistas.wav");status("WAV exportado.")}catch(e){status("No se pudo exportar: "+e.message)}};
+async function renderWav(){if(!bars.length)throw Error("No hay compases.");const sec=barSeconds(),intro=sec,totalSec=intro+bars.length*sec;const sr=44100;const off=new OfflineAudioContext(2,Math.ceil(totalSec*sr),sr);
+  const sel={drum:$("mixDrum").checked,bass:$("mixBass").checked,guitar:$("mixGuitar").checked};
+  function place(buf,t,vol){const s=off.createBufferSource(),g=off.createGain();s.buffer=buf;g.gain.value=vol;s.connect(g).connect(off.destination);s.start(t,0,Math.min(buf.duration,totalSec-t))}
+  for(let b=0;b<bars.length;b++){const t=intro+b*sec;for(const k of ["drum","bass","guitar"])if(sel[k]){const buf=loopFor(k,b);if(buf)place(buf,t,Number($(k+"Vol").value))}}
+  const out=off.createOscillator(),gg=off.createGain();out.frequency.value=1;gg.gain.value=.0001;out.connect(gg).connect(off.destination);out.start(0);out.stop(totalSec);
+  // Cuenta audible con osciladores cortos
+  for(let i=0;i<beats();i++){const o=off.createOscillator(),g=off.createGain();o.frequency.value=i===0?1100:750;g.gain.setValueAtTime(.0001,i*(sec/beats()));g.gain.exponentialRampToValueAtTime(.25,i*(sec/beats())+.005);g.gain.exponentialRampToValueAtTime(.0001,i*(sec/beats())+.065);o.connect(g).connect(off.destination);o.start(i*(sec/beats()));o.stop(i*(sec/beats())+.08)}
+  const rendered=await off.startRendering();return audioBufferToWav(rendered)
+}
+function audioBufferToWav(buffer){const n=buffer.length*buffer.numberOfChannels*2+44;const a=new ArrayBuffer(n),v=new DataView(a);let p=0;const ws=(s)=>{for(let i=0;i<s.length;i++)v.setUint8(p++,s.charCodeAt(i))};const w32=x=>{v.setUint32(p,x,true);p+=4};const w16=x=>{v.setUint16(p,x,true);p+=2};ws("RIFF");w32(n-8);ws("WAVE");ws("fmt ");w32(16);w16(1);w16(buffer.numberOfChannels);w32(buffer.sampleRate);w32(buffer.sampleRate*buffer.numberOfChannels*2);w16(buffer.numberOfChannels*2);w16(16);ws("data");w32(n-44);for(let i=0;i<buffer.length;i++)for(let c=0;c<buffer.numberOfChannels;c++){let x=Math.max(-1,Math.min(1,buffer.getChannelData(c)[i]));v.setInt16(p,x<0?x*0x8000:x*0x7fff,true);p+=2}return new Blob([a],{type:"audio/wav"})}
+
+function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(dbName,dbVersion);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains("audio"))d.createObjectStore("audio",{keyPath:"id"})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function dbPut(item){return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
+function dbAll(){return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readonly"),req=tx.objectStore("audio").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
+async function initStorage(){if(!("indexedDB" in window))return;try{db=await openDb();const saved=await dbAll();for(const item of saved){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await item.blob.arrayBuffer());tracks[item.kind].files.push(item.name);tracks[item.kind].buffers.push(buf);await ctx.close()}catch(e){}}for(const k of ["drum","bass","guitar"])renderFiles(k);if(saved.length)status("Loops recuperados del almacenamiento local de este dispositivo.");}catch(e){status("El navegador no permitió recuperar los loops guardados. Puedes volver a cargarlos.")}}
+let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});$("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$("installBtn").classList.add("hidden")}};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+
+</script>
+</body>
+</html>
