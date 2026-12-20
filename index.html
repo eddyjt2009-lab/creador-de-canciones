@@ -82,7 +82,7 @@ button,input,select{min-height:44px} body{padding-bottom:env(safe-area-inset-bot
 
 <section class="panel">
   <h2>1. Pistas de audio</h2>
-  <p class="hint">Pulsa Cargar y selecciona uno o varios archivos de audio, incluidos los originales .audioloop de Studio One. En iPad/Android selecciona los archivos dentro de la carpeta; no selecciones la carpeta completa. La compatibilidad de FLAC depende del navegador; si un .audioloop falla, el mensaje indicará el motivo. Puedes elegir varios archivos o intentar seleccionar una carpeta completa con el botón de carpeta. La selección de carpetas depende del navegador; si no aparece esa opción en iPad, usa Seleccionar archivos. No hace falta Python si abres este HTML localmente, aunque la lectura de .audioloop/FLAC depende del navegador.</p>
+  <p class="hint">Pulsa Cargar y selecciona uno o varios archivos de audio, incluidos los originales .audioloop de Studio One. Si el iPad no deja seleccionar un .audioloop individual, prueba una copia renombrada a .zip; la aplicación reconocerá ambos formatos. En iPad/Android selecciona los archivos dentro de la carpeta; no selecciones la carpeta completa. La compatibilidad de FLAC depende del navegador; si un .audioloop falla, el mensaje indicará el motivo. Puedes elegir varios archivos o intentar seleccionar una carpeta completa con el botón de carpeta. La selección de carpetas depende del navegador; si no aparece esa opción en iPad, usa Seleccionar archivos. No hace falta Python si abres este HTML localmente, aunque la lectura de .audioloop/FLAC depende del navegador.</p>
   <div class="track-grid">
     <div class="track-card">
       <div class="track-title"><span class="dot drum"></span><b>Batería</b></div>
@@ -173,7 +173,7 @@ $("applyDuration").onclick=()=>{if(activeIndex===null||!bars[activeIndex]){statu
 renderGrid();
 
 for(const kind of ["drum","bass","guitar"]) $(kind+"Files").addEventListener("change",async e=>{const chosen=[...e.target.files];if(!chosen.length){status("No se seleccionaron archivos.");return}await addFiles(kind,chosen);e.target.value="";});
-for(const kind of ["drum","bass","guitar"]) $(kind+"Folder").addEventListener("change",async e=>{const chosen=[...e.target.files].filter(f=>/\.(audioloop|mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name));if(!chosen.length){status("No se encontraron archivos de audio en la selección. Si el navegador no permite elegir carpetas, usa Seleccionar archivos.");return}await addFiles(kind,chosen);e.target.value="";});
+for(const kind of ["drum","bass","guitar"]) $(kind+"Folder").addEventListener("change",async e=>{const chosen=[...e.target.files].filter(f=>/\.(audioloop|zip|mp3|wav|m4a|aac|ogg|flac)$/i.test(f.name));if(!chosen.length){status("No se encontraron archivos de audio en la selección. Si el navegador no permite elegir carpetas, usa Seleccionar archivos.");return}await addFiles(kind,chosen);e.target.value="";});
 // Lee el contenedor ZIP de Studio One (.audioloop) y extrae Audio.flac y el tempo.
 async function readAudioLoop(arrayBuffer){
   const dv=new DataView(arrayBuffer), bytes=new Uint8Array(arrayBuffer);
@@ -210,7 +210,7 @@ async function addFiles(kind,files){
       if(!f || !f.size) throw new Error("archivo vacío");
       let ab=await f.arrayBuffer();
       let tempoFromLoop=null;
-      if (/\.audioloop$/i.test(f.name)) {
+      if (/\.(audioloop|zip)$/i.test(f.name)) {
         const entries=await readAudioLoop(ab);
         if (!entries.audio) throw new Error("el .audioloop no contiene Audio.flac");
         ab=entries.audio;
@@ -225,7 +225,7 @@ async function addFiles(kind,files){
       const ctx=new Ctx();
       let buf;
       try { buf=await ctx.decodeAudioData(ab.slice(0)); }
-      catch(decodeErr) { throw new Error(/\.audioloop$/i.test(f.name) ? "se extrajo el FLAC del .audioloop, pero este navegador no pudo decodificarlo. Prueba con Chrome actualizado o convierte el loop a WAV/MP3." : "formato de audio no compatible con este navegador"); }
+      catch(decodeErr) { throw new Error(/\.(audioloop|zip)$/i.test(f.name) ? "se extrajo el FLAC del .audioloop, pero este navegador no pudo decodificarlo. Prueba con Chrome actualizado o convierte el loop a WAV/MP3." : "formato de audio no compatible con este navegador"); }
       finally { await ctx.close().catch(()=>{}); }
       if(!buf || !buf.length || !buf.duration) throw new Error("el audio se decodificó vacío");
       tracks[kind].files.push(f.name); tracks[kind].buffers.push(buf); loaded++;
