@@ -86,23 +86,23 @@ button,input,select{min-height:44px} body{padding-bottom:env(safe-area-inset-bot
   <div class="track-grid">
     <div class="track-card">
       <div class="track-title"><span class="dot drum"></span><b>Batería</b></div>
-      <input id="drumFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple>
-      <label class="folder-pick">Seleccionar carpeta de batería<input id="drumFolder" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple webkitdirectory directory></label>
+      <input id="drumFiles" type="file" multiple>
+      <label class="folder-pick">Seleccionar carpeta de batería<input id="drumFolder" type="file" multiple webkitdirectory directory></label>
       <div id="drumList" class="file-list">Ningún loop cargado</div>
       <label>Duración del loop (compases)<input id="drumBars" type="number" min="1" value="1"></label>
       <label>Volumen<input id="drumVol" type="range" min="0" max="1" step=".01" value=".9"></label>
     </div>
     <div class="track-card">
       <div class="track-title"><span class="dot bass"></span><b>Bajo</b></div>
-      <input id="bassFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple>
-      <label class="folder-pick">Seleccionar carpeta de bajo<input id="bassFolder" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple webkitdirectory directory></label>
+      <input id="bassFiles" type="file" multiple>
+      <label class="folder-pick">Seleccionar carpeta de bajo<input id="bassFolder" type="file" multiple webkitdirectory directory></label>
       <div id="bassList" class="file-list">Ningún loop cargado</div>
       <label>Volumen<input id="bassVol" type="range" min="0" max="1" step=".01" value=".9"></label>
     </div>
     <div class="track-card">
       <div class="track-title"><span class="dot guitar"></span><b>Guitarra</b></div>
-      <input id="guitarFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple>
-      <label class="folder-pick">Seleccionar carpeta de guitarra<input id="guitarFolder" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.audioloop" multiple webkitdirectory directory></label>
+      <input id="guitarFiles" type="file" multiple>
+      <label class="folder-pick">Seleccionar carpeta de guitarra<input id="guitarFolder" type="file" multiple webkitdirectory directory></label>
       <div id="guitarList" class="file-list">Ningún loop cargado</div>
       <label>Volumen<input id="guitarVol" type="range" min="0" max="1" step=".01" value=".9"></label>
     </div>
@@ -225,6 +225,7 @@ async function addFiles(kind,files){
       const ctx=new Ctx();
       let buf;
       try { buf=await ctx.decodeAudioData(ab.slice(0)); }
+      catch(decodeErr) { throw new Error(/\.audioloop$/i.test(f.name) ? "se extrajo el FLAC del .audioloop, pero este navegador no pudo decodificarlo. Prueba con Chrome actualizado o convierte el loop a WAV/MP3." : "formato de audio no compatible con este navegador"); }
       finally { await ctx.close().catch(()=>{}); }
       if(!buf || !buf.length || !buf.duration) throw new Error("el audio se decodificó vacío");
       tracks[kind].files.push(f.name); tracks[kind].buffers.push(buf); loaded++;
@@ -317,8 +318,7 @@ function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open
 function dbPut(item){return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 function dbAll(){return new Promise((resolve,reject)=>{const tx=db.transaction("audio","readonly"),req=tx.objectStore("audio").getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
 async function initStorage(){if(!("indexedDB" in window))return;try{db=await openDb();const saved=await dbAll();for(const item of saved){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const buf=await ctx.decodeAudioData(await item.blob.arrayBuffer());tracks[item.kind].files.push(item.name);tracks[item.kind].buffers.push(buf);await ctx.close()}catch(e){}}for(const k of ["drum","bass","guitar"])renderFiles(k);if(saved.length)status("Loops recuperados del almacenamiento local de este dispositivo.");}catch(e){status("El navegador no permitió recuperar los loops guardados. Puedes volver a cargarlos.")}}
-let deferredPrompt;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").classList.remove("hidden")});$("installBtn").onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;$("installBtn").classList.add("hidden")}};
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+window.addEventListener("load",()=>{initStorage().catch(err=>console.warn("Almacenamiento local no disponible",err));});
 
 </script>
 </body>
