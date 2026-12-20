@@ -83,6 +83,10 @@ button,input,select{min-height:44px} body{padding-bottom:env(safe-area-inset-bot
 <section class="panel">
   <h2>1. Pistas de audio</h2>
   <p class="hint">Pulsa Cargar y selecciona uno o varios archivos de audio, incluidos los originales .audioloop de Studio One. Si el iPad no deja seleccionar un .audioloop individual, prueba una copia renombrada a .zip; la aplicación reconocerá ambos formatos. En iPad/Android selecciona los archivos dentro de la carpeta; no selecciones la carpeta completa. La compatibilidad de FLAC depende del navegador; si un .audioloop falla, el mensaje indicará el motivo. Puedes elegir varios archivos o intentar seleccionar una carpeta completa con el botón de carpeta. La selección de carpetas depende del navegador; si no aparece esa opción en iPad, usa Seleccionar archivos. No hace falta Python si abres este HTML localmente, aunque la lectura de .audioloop/FLAC depende del navegador.</p>
+  <div class="row buttons" style="margin:10px 0">
+    <button id="clearLoops" class="danger">🧹 Limpiar loops cargados y guardados</button>
+  </div>
+  <p class="hint">Este botón quita los loops de la aplicación y de su almacenamiento local; no borra los archivos originales de Archivos ni de tu computadora.</p>
   <div class="track-grid">
     <div class="track-card">
       <div class="track-title"><span class="dot drum"></span><b>Batería</b></div>
@@ -238,6 +242,24 @@ async function addFiles(kind,files){
   else status(`No se pudo cargar ningún audio. Prueba un MP3 normal descargado en Archivos/Descargas. Detalle: ${failures.join(" | ")}`);
 }
 function renderFiles(k){$(k+"List").innerHTML=tracks[k].files.length?tracks[k].files.map((x,i)=>`${i+1}. ${x}`).join("<br>"):"Ningún loop cargado"}
+
+async function clearLoadedLoops(){
+  if(!confirm("¿Limpiar todos los loops cargados y guardados en esta aplicación? Los archivos originales no se borrarán.")) return;
+  if(playing) stopPlayback();
+  for(const k of ["drum","bass","guitar"]){
+    tracks[k].files.length=0;
+    tracks[k].buffers.length=0;
+    $(k+"Files").value="";
+    $(k+"Folder").value="";
+    renderFiles(k);
+  }
+  try{
+    if(!db && "indexedDB" in window) db=await openDb();
+    if(db){await new Promise((resolve,reject)=>{const tx=db.transaction("audio","readwrite");tx.objectStore("audio").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("No se pudo limpiar el almacenamiento"));});}
+    status("Loops limpiados. No se borraron los archivos originales.");
+  }catch(err){console.error("No se pudo limpiar el almacenamiento local",err);status("Se quitaron los loops de la pantalla, pero el navegador no permitió borrar la copia guardada. Prueba de nuevo.");}
+}
+$("clearLoops").onclick=clearLoadedLoops;
 
 $("addBar").onclick=()=>{bars.push({chord:"",duration:1,index:bars.length});activeIndex=bars.length-1;renderGrid();status("Compás vacío agregado. Elige una nota mayor o menor.")};
 function editActiveChord(){const i=activeIndex;if(i===null||i<0||i>=bars.length){status("Primero toca la casilla que quieres editar.");return}bars[i]._edit=true;status("Ahora pulsa el acorde mayor o menor que quieres colocar en la casilla "+(i+1)+".")}
